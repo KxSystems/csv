@@ -1,0 +1,98 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-micromamba:
+    name: Build micromamba package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: build
+          create-args: >-
+            rattler-build
+          condarc: |
+            channels:
+              - kx
+              - conda-forge
+
+      - name: Build recipe
+        shell: micromamba-shell {0}
+        run: rattler-build build --recipe recipe/recipe.yaml --output-dir recipe/output -c kx -c conda-forge
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: micromamba-package
+          path: recipe/output/
+          if-no-files-found: error
+
+  test-unit:
+    name: Run test.q (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage module
+        shell: bash
+        run: mkdir -p out/kx && cp -r csv out/kx/
+
+      - name: Setup kdb-x
+        uses: KxSystems/github-actions/setup-kdb-x@main
+        with:
+          license-b64: ${{ secrets.KDB_LICENSE_B64 }}
+
+      - name: Setup kdb-x module unit-test
+        uses: KxSystems/github-actions/unit-test@main
+
+      - name: Run test.q
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then SEP=";"; else SEP=":"; fi
+          QPATH="${QHOME}/mod${SEP}out${SEP}." q test.q
+
+  test-micromamba:
+    name: Test micromamba
+    needs: build-micromamba
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: micromamba-package
+          path: recipe/output/
+
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: testenv
+          create-args: >-
+            kx::q-kx-unit-test
+          condarc: |
+            channels:
+              - kx
+              - conda-forge
+
+      - name: Install built package
+        shell: micromamba-shell {0}
+        run: micromamba install -y -c "file://${GITHUB_WORKSPACE}/recipe/output" -c kx -c conda-forge q-kx-csv
+
+      - name: Setup kdb-x
+        uses: KxSystems/github-actions/setup-kdb-x@main
+        with:
+          license-b64: ${{ secrets.KDB_LICENSE_B64 }}
+
+      - name: Run test.q
+        shell: micromamba-shell {0}
+        run: QPATH="${CONDA_PREFIX}/lib/q/mod" q test.q

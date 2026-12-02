@@ -1,0 +1,25 @@
+name: q-kx-csv
+description: >-
+  The kdb-x csv module loads CSV files into tables, inferring the column types.
+homepage: https://github.com/KxSystems/csv
+namespace: kx.csv
+
+source:
+  repo: https://github.com/KxSystems/csv
+  ref: 0.1.0
+  path: .
+
+license: Apache-2.0
+
+maintainers:
+  - github: KxSystems
+
+platforms:
+  - linux
+  - linux-arm
+  - mac
+  - mac-arm
+  - windows
+
+compatibility:
+  kdbx: ">=5.0.0"

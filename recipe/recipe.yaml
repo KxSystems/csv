@@ -1,0 +1,35 @@
+context:
+  version: ${{ env.get("PKG_VERSION", default="0.0.0") }}
+
+package:
+  name: q-kx-csv
+  version: ${{ version }}
+
+source:
+  path: ..
+  filter:
+    exclude:
+      - recipe/**
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p $PREFIX/lib/q/mod/kx
+    - cp -r csv $PREFIX/lib/q/mod/kx/
+
+tests:
+  - script:
+    - test -f ${PREFIX}/lib/q/mod/kx/csv/init.q
+
+about:
+  summary: Loads CSV files into kdb-x tables, inferring the column types.
+  description: |
+    The kdb-x csv module reads delimited text files into tables. It infers the
+    type of each column from a sample of rows, and reads several files, URLs
+    and gzip files as one table.
+  license: Apache-2.0
+  license_file: LICENSE
+  homepage: https://github.com/KxSystems/csv
+  repository: https://github.com/KxSystems/csv
+  documentation: https://github.com/KxSystems/csv/blob/main/docs/reference.md
