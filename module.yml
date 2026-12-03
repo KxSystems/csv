@@ -6,7 +6,7 @@ namespace: kx.csv
 
 source:
   repo: https://github.com/KxSystems/csv
-  ref: 0.1.0
+  version: 1.0.0
   path: .
 
 license: Apache-2.0
@@ -19,7 +19,6 @@ platforms:
   - linux-arm
   - mac
   - mac-arm
-  - windows
 
 compatibility:
   kdbx: ">=5.0.0"
