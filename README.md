@@ -1,12 +1,28 @@
 # csv
 
+![csv module demo: read, infer, URL, globbing, frugal and financial rules](docs/csv-module.gif)
+
 A [KDB-X](https://code.kx.com/) module that processes delimited files: it loads them into tables in memory, or works through them in batches to filter rows, persist them to disk or send them to a kdb+ tickerplant or a database service. You don't have to write a type string for `0:`: the module infers the type of each column from a sample of rows.
 
 ```q
 q).csv:use`kx.csv
-q)t:.csv.read `:trades.csv
-q).tbl:use`kx.tbl
-q).tbl.describe t                 / per-column statistics, from the tbl module
+q)meta .csv.read "basic.csv"
+c     | t f a
+------| -----
+id    | j
+price | f
+qty   | j
+sym   | s
+name  | C
+date  | d
+time  | t
+ts    | p
+flag  | b
+active| b
+note  | C
+uid   | g
+empty | c
+ymd   | j
 ```
 
 The module provides:
