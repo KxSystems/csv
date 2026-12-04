@@ -10,6 +10,8 @@ The `csv` module processes delimited text files: it can load them into tables in
 - **Batches.** The [`batchsize`](#loading-a-file-in-batches) option processes a file too large for memory a batch at a time, with a `postProcess` function that filters, saves or publishes each batch. The types are inferred once and every conversion applies.
 - **Bad values.** [`rejects`](#rejects) lists the values that don't parse as the type of their column, and the `strict` option turns them into an error.
 
+![csv module demo: read, infer, URL, globbing, frugal and financial rules](csv-module.gif)
+
 The examples load the module into the `.csv` namespace:
 
 ```q
